@@ -11,7 +11,7 @@ def range_float(start, stop, step):
         yield start
         start+=step
 
-def prof_rot(i, j, k):
+def prof_rot(i, j, k, zbf):
     rot = matmult(rotXYZ, [i, j, k, 1]) # Rotacionando
     prof = matmult(PP, rot)
     
@@ -29,23 +29,23 @@ def prof_rot(i, j, k):
     Ix = int(1920/2 + xp)
     Iy = int(1080/2 + yp)
 
-    if ooz > ZBuffer[Ix][Iy]:
-        ZBuffer[Ix][Iy] = ooz
+    if ooz > zbf[Ix][Iy]:
+        zbf[Ix][Iy] = ooz
         # Renderizando Amostra
-        pg.Shapes.circle(xp, yp, radius = raio).draw()
+        pg.shapes.Circle(xp + 1920/2, yp + 1080/2, radius = raio).draw()
 
 
 # ------------------------- Valores e Matrizes ------------------------
-raio = 2
+raio = 1
 
-thetax = 0.015 
-thetay = 0.017
-thetaz = 0.011
+thetax = 0.02 
+thetay = 0.05
+thetaz = 0.03
 
 d = 200
 near = 61 # near < d - R
 far = 369 # far > d + R
-CubeWidth = 80 # Comprimento do Cubo (Todos os lados são iguais)
+CubeWidth = 400 # Comprimento do Cubo (Todos os lados são iguais)
 
 
 # Matriz de Multiplicação XYZ
@@ -66,7 +66,7 @@ PP = [
     ]
 
 
-# ---------------------------- Canva ---------------------------
+# ---------------------------- Canva ------------------------------
 # Tela onde será projetado
 screen = pg.window.Window(fullscreen = True)
 
@@ -75,11 +75,10 @@ screen = pg.window.Window(fullscreen = True)
 @screen.event
 def on_draw():
     ZBuffer = zeroarray(1920, 1080)
-    print(ZBuffer)
     screen.clear()
 
     for i in range_float(-CubeWidth, CubeWidth, 0.5):
         for j in range_float(-CubeWidth, CubeWidth, 0.5):
-            prof_rot(i, j, CubeWidth) # Frente            
+            prof_rot(i, j, CubeWidth, zbf = ZBuffer, ) # Frente            
 
 pg.app.run()
