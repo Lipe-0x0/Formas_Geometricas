@@ -11,9 +11,8 @@ def range_float(start, stop, step):
         yield start
         start+=step
 
-def prof_rot(i, j, k, zbf):
-    rot = matmult(rotXYZ, [i, j, k, 1]) # Rotacionando
-    prof = matmult(PP, rot)
+def prof_rot(i, j, k, zbf, Mrot):
+    prof = matmult(PP, matmult(Mrot, [i, j, k, 1]))
     
     # Armazenando 1/(d-w) como ooz, onde w = z_rotacionado
     ooz = 1/(d - prof[3])
@@ -38,23 +37,15 @@ def prof_rot(i, j, k, zbf):
 # ------------------------- Valores e Matrizes ------------------------
 raio = 1
 
-thetax = 0.02 
-thetay = 0.05
-thetaz = 0.03
+thetax = 0 
+thetay = 0
+thetaz = 0
+
 
 d = 200
 near = 61 # near < d - R
 far = 369 # far > d + R
-CubeWidth = 400 # Comprimento do Cubo (Todos os lados são iguais)
-
-
-# Matriz de Multiplicação XYZ
-rotXYZ = [
-            [cose(thetay, 100)*cose(thetaz, 100), -cose(thetay, 100)*seno(thetaz, 100), seno(thetay, 100), 0],
-            [seno(thetax, 100)*seno(thetay, 100)*cose(thetaz, 100) + cose(thetax, 100)*seno(thetaz, 100), -seno(thetax, 100)*seno(thetay, 100)*seno(thetaz, 100) + cose(thetax, 100)*cose(thetaz, 100), -seno(thetax, 100)*cose(thetay, 100), 0],
-            [-cose(thetax, 100)*seno(thetay, 100)*cose(thetaz, 100) + seno(thetax, 100)*seno(thetaz, 100), cose(thetax, 100)*seno(thetay, 100)*seno(thetaz, 100) + seno(thetax, 100)*cose(thetaz, 100), cose(thetax, 100)*cose(thetay, 100), 0],
-            [0, 0, 0, 1]
-        ]
+CubeWidth = 80 # Comprimento do Cubo (Todos os lados são iguais)
 
 
 # Matriz de Perspectiva Profundiade
@@ -74,11 +65,27 @@ screen = pg.window.Window(fullscreen = True)
 
 @screen.event
 def on_draw():
+    global thetax, thetay, thetaz
+    # Incrementando ângulos
+    thetax += 0.05
+    thetay += 0.02
+    thetaz += 0.01
+
+    # Matriz de Multiplicação XYZ
+    rotXYZ = [
+            [cose(thetay, 100)*cose(thetaz, 100), -cose(thetay, 100)*seno(thetaz, 100), seno(thetay, 100), 0],
+            [seno(thetax, 100)*seno(thetay, 100)*cose(thetaz, 100) + cose(thetax, 100)*seno(thetaz, 100), -seno(thetax, 100)*seno(thetay, 100)*seno(thetaz, 100) + cose(thetax, 100)*cose(thetaz, 100), -seno(thetax, 100)*cose(thetay, 100), 0],
+            [-cose(thetax, 100)*seno(thetay, 100)*cose(thetaz, 100) + seno(thetax, 100)*seno(thetaz, 100), cose(thetax, 100)*seno(thetay, 100)*seno(thetaz, 100) + seno(thetax, 100)*cose(thetaz, 100), cose(thetax, 100)*cose(thetay, 100), 0],
+            [0, 0, 0, 1]
+        ]
+
+    # Espaço que armazena distância de cada pixel(amostra)
     ZBuffer = zeroarray(1920, 1080)
     screen.clear()
 
     for i in range_float(-CubeWidth, CubeWidth, 0.5):
         for j in range_float(-CubeWidth, CubeWidth, 0.5):
-            prof_rot(i, j, CubeWidth, zbf = ZBuffer, ) # Frente            
+            prof_rot(i, j, CubeWidth, zbf = ZBuffer, Mrot = rotXYZ) # Frente            
+            prof_rot(i, j, -CubeWidth, zbf = ZBuffer, Mrot = rotXYZ) # Trás
 
 pg.app.run()
