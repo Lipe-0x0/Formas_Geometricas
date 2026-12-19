@@ -28,10 +28,12 @@ def prof_rot(i, j, k, zbf, rot_PP, cor):
     Ix = int(128/2 + xp)
     Iy = int(128/2 + yp)
 
-    if ooz > zbf[Ix][Iy]:
-        zbf[Ix][Iy] = ooz
-        # Renderizando Amostra
-        pg.shapes.Circle(xp + 1920/2, yp + 1080/2, radius = raio, color = cor).draw()
+
+    if 0 <= Ix <= 127 and 0 <= Iy <= 127:
+        if ooz > zbf[Ix][Iy]:
+            zbf[Ix][Iy] = ooz
+            # Renderizando Amostra
+            pg.shapes.Circle(xp + 1920/2, yp + 1080/2, radius = raio, color = cor).draw()
 
 
 # ------------------------- Valores e Matrizes ------------------------
@@ -79,8 +81,8 @@ def on_draw():
     ZBuffer = zeroarray(128, 128)
     screen.clear()
 
-    for i in range_float(-CubeWidth, CubeWidth, 0.5):
-        for j in range_float(-CubeWidth, CubeWidth, 0.5):
+    for i in range_float(-CubeWidth, CubeWidth, 0.9):
+        for j in range_float(-CubeWidth, CubeWidth, 0.9):
             prof_rot(i, j, CubeWidth, zbf = ZBuffer, rot_PP = Mrot_PP, cor = (230, 0, 255)) # Frente            
             prof_rot(i, j, -CubeWidth, zbf = ZBuffer, rot_PP = Mrot_PP, cor = (0, 0, 255)) # Trás
 
