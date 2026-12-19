@@ -11,8 +11,8 @@ def range_float(start, stop, step):
         yield start
         start+=step
 
-def prof_rot(i, j, k, zbf, rot_PP, cor):
-    prof = matmult(rot_PP, [i, j, k, 1])
+def prof_rot(i, j, k, zbf, PP_rot, cor):
+    prof = matmult(PP_rot, [i, j, k, 1])
     
     # Armazenando 1/(d-w) como ooz, onde w = z_rotacionado
     ooz = 1/(d - prof[3])
@@ -25,11 +25,11 @@ def prof_rot(i, j, k, zbf, rot_PP, cor):
     yp = prof[1]
 
     # Atualizando índices de ZBuffer a partir de xp e yp como índices 
-    Ix = int(128/2 + xp)
-    Iy = int(128/2 + yp)
+    Ix = int(200/2 + xp)
+    Iy = int(200/2 + yp)
 
 
-    if 0 <= Ix <= 127 and 0 <= Iy <= 127:
+    if 0 <= Ix <= 199 and 0 <= Iy <= 199:
         if ooz > zbf[Ix][Iy]:
             zbf[Ix][Iy] = ooz
             # Renderizando Amostra
@@ -44,9 +44,9 @@ thetay = 0
 thetaz = 0
 
 
-d = 200
-near = 61 # near < d - R
-far = 369 # far > d + R
+d = 400
+near = 300 # near < d - R
+far = 746.41 # far > d + R
 CubeWidth = 80 # Comprimento do Cubo (Todos os lados são iguais)
 
 
@@ -63,27 +63,29 @@ def on_draw():
     thetay += 0.017
     thetaz += 0.011
 
-    # Matriz de Multiplicação XYZ mesclado com a de Perspectiva em profundidade
-    Mrot_PP = [
-            [near*(cose(thetay, 100)*cose(thetaz, 100)),
-             near*(-cose(thetay, 100)*seno(thetaz, 100)),
-             (far+near)*seno(thetay, 100), 0],
+    # Matriz de Multiplicação Perspectiva em profundidade  mesclado com a de rotação XYZ
+    MPP_rot = [
+            [near*cose(thetay, 100)*cose(thetaz, 100),
+             near*-cose(thetay, 100)*seno(thetaz, 100),
+             near*seno(thetay, 100), 0],
             [near*(seno(thetax, 100)*seno(thetay, 100)*cose(thetaz, 100) + cose(thetax, 100)*seno(thetaz, 100)),
              near*(-seno(thetax, 100)*seno(thetay, 100)*seno(thetaz, 100) + cose(thetax, 100)*cose(thetaz, 100)),
-             (far+near)*-seno(thetax, 100)*cose(thetay, 100), (-far*near)*(-seno(thetax, 100)*cose(thetay, 100))],
-            [near*(-cose(thetax, 100)*seno(thetay, 100)*cose(thetaz, 100) + seno(thetax, 100)*seno(thetaz, 100)),
-             near*(cose(thetax, 100)*seno(thetay, 100)*seno(thetaz, 100) + seno(thetax, 100)*cose(thetaz, 100)),
-             (far+near)*cose(thetax, 100)*cose(thetay, 100), (-far*near)*(cose(thetax, 100)* cose(thetay, 100))],
-            [0, 0, 1, 0]
+             near*-seno(thetax, 100)*cose(thetay, 100), 0],
+            [(far+near)*(-cose(thetax, 100)*seno(thetay, 100)*cose(thetaz, 100) + seno(thetax, 100)*seno(thetaz, 100)),
+             (far+near)*(cose(thetax, 100)*seno(thetay, 100)*seno(thetaz, 100) + seno(thetax, 100)*cose(thetaz, 100)),
+             (far+near)*cose(thetax, 100)*cose(thetay, 100), -far*near],
+            [-cose(thetax, 100)*seno(thetay, 100)*cose(thetaz, 100) + seno(thetax, 100)*seno(thetaz, 100),
+             cose(thetax, 100)*seno(thetay, 100)*seno(thetaz, 100) + seno(thetax, 100)*cose(thetaz, 100),
+             cose(thetax, 100)*cose(thetay, 100), 0]
         ]
 
     # Espaço que armazena distância de cada pixel(amostra)
-    ZBuffer = zeroarray(128, 128)
+    ZBuffer = zeroarray(200, 200)
     screen.clear()
 
     for i in range_float(-CubeWidth, CubeWidth, 0.9):
         for j in range_float(-CubeWidth, CubeWidth, 0.9):
-            prof_rot(i, j, CubeWidth, zbf = ZBuffer, rot_PP = Mrot_PP, cor = (230, 0, 255)) # Frente            
-            prof_rot(i, j, -CubeWidth, zbf = ZBuffer, rot_PP = Mrot_PP, cor = (0, 0, 255)) # Trás
+            prof_rot(i, j, CubeWidth, zbf = ZBuffer, PP_rot = MPP_rot, cor = (230, 0, 255)) # Frente            
+            prof_rot(i, j, -CubeWidth, zbf = ZBuffer, PP_rot = MPP_rot, cor = (0, 0, 255)) # Trás
 
 pg.app.run()
