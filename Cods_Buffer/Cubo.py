@@ -25,11 +25,11 @@ def prof_rot(i, j, k, zbf, PP_rot, cor):
     yp = prof[1]
 
     # Atualizando índices de ZBuffer a partir de xp e yp como índices 
-    Ix = int(200/2 + xp)
-    Iy = int(200/2 + yp)
+    Ix = int(128/2 + xp)
+    Iy = int(128/2 + yp)
 
 
-    if 0 <= Ix <= 199 and 0 <= Iy <= 199:
+    if 0 <= Ix <= 197 and 0 <= Iy <= 197:
         if ooz > zbf[Ix][Iy]:
             zbf[Ix][Iy] = ooz
             # Renderizando Amostra
@@ -44,9 +44,9 @@ thetay = 0
 thetaz = 0
 
 
-d = 400
-near = 300 # near < d - R
-far = 746.41 # far > d + R
+d = 200
+near = 150 # near < d - R
+far = 338 # far > d + R
 CubeWidth = 80 # Comprimento do Cubo (Todos os lados são iguais)
 
 
@@ -87,5 +87,9 @@ def on_draw():
         for j in range_float(-CubeWidth, CubeWidth, 0.9):
             prof_rot(i, j, CubeWidth, zbf = ZBuffer, PP_rot = MPP_rot, cor = (230, 0, 255)) # Frente            
             prof_rot(i, j, -CubeWidth, zbf = ZBuffer, PP_rot = MPP_rot, cor = (0, 0, 255)) # Trás
+            prof_rot(-CubeWidth, i, j, zbf = ZBuffer, PP_rot = MPP_rot, cor = (255, 0, 0)) # Esquerda    
+            prof_rot(CubeWidth, i, j, zbf = ZBuffer, PP_rot = MPP_rot, cor = (0, 255, 0)) # Direita
+            prof_rot(i, CubeWidth, j, zbf = ZBuffer, PP_rot = MPP_rot, cor = (252, 186, 3)) # Cima
+            prof_rot(i, -CubeWidth, j, zbf = ZBuffer, PP_rot = MPP_rot, cor = (252, 244, 3)) # Baixo
 
 pg.app.run()
