@@ -29,7 +29,7 @@ def prof_rot(i, j, k, zbf, PP_rot, cor):
     Iy = int(128/2 + yp)
 
 
-    if 0 <= Ix <= 197 and 0 <= Iy <= 197:
+    if -199 <= Ix <= 199 and -199 <= Iy <= 199:
         if ooz > zbf[Ix][Iy]:
             zbf[Ix][Iy] = ooz
             # Renderizando Amostra
@@ -83,8 +83,8 @@ def on_draw():
     ZBuffer = zeroarray(200, 200)
     screen.clear()
 
-    for i in range_float(-CubeWidth, CubeWidth, 0.9):
-        for j in range_float(-CubeWidth, CubeWidth, 0.9):
+    for i in range_float(-CubeWidth, CubeWidth, 10):
+        for j in range_float(-CubeWidth, CubeWidth, 10):
             prof_rot(i, j, CubeWidth, zbf = ZBuffer, PP_rot = MPP_rot, cor = (230, 0, 255)) # Frente            
             prof_rot(i, j, -CubeWidth, zbf = ZBuffer, PP_rot = MPP_rot, cor = (0, 0, 255)) # Trás
             prof_rot(-CubeWidth, i, j, zbf = ZBuffer, PP_rot = MPP_rot, cor = (255, 0, 0)) # Esquerda    
