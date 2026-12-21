@@ -45,7 +45,7 @@ thetaz = 0
 
 
 d = 200
-near = 150 # near < d - R
+near = 200 # near < d - R (zoom)
 far = 338 # far > d + R
 CubeWidth = 80 # Comprimento do Cubo (Todos os lados são iguais)
 
@@ -61,7 +61,7 @@ def on_draw():
     # Incrementando ângulos
     thetax += 0.015
     thetay += 0.017
-    thetaz += 0.011
+    thetaz += 0.02
 
     # Matriz de Multiplicação Perspectiva em profundidade  mesclado com a de rotação XYZ
     MPP_rot = [
