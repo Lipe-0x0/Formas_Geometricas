@@ -25,11 +25,11 @@ def prof_rot(i, j, k, zbf, PP_rot, cor):
     yp = prof[1]
 
     # Atualizando índices de ZBuffer a partir de xp e yp como índices 
-    Ix = int(128/2 + xp)
-    Iy = int(128/2 + yp)
+    Ix = int(500/2 + xp)
+    Iy = int(500/2 + yp)
 
 
-    if -199 <= Ix <= 199 and -199 <= Iy <= 199:
+    if 0 <= Ix <= 499 and 0 <= Iy <= 499:
         if ooz > zbf[Ix][Iy]:
             zbf[Ix][Iy] = ooz
             # Renderizando Amostra
@@ -46,7 +46,7 @@ thetaz = 0
 
 d = 200
 near = 200 # near < d - R (zoom)
-far = 338 # far > d + R
+far = 338.56 # far > d + R
 CubeWidth = 80 # Comprimento do Cubo (Todos os lados são iguais)
 
 
@@ -80,7 +80,7 @@ def on_draw():
         ]
 
     # Espaço que armazena distância de cada pixel(amostra)
-    ZBuffer = zeroarray(200, 200)
+    ZBuffer = zeroarray(500, 500)
     screen.clear()
 
     for i in range_float(-CubeWidth, CubeWidth, 10):
